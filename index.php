@@ -221,10 +221,11 @@ if ($userid && $action === 'feedback') {
             \core\output\notification::NOTIFY_ERROR
         );
     } catch (\Throwable $e) {
+        // Unexpected errors keep their technical detail for developers only.
         debugging(get_string('unexpected_ai_error', 'report_lifestory', $e->getMessage()), DEBUG_DEVELOPER);
 
         \core\notification::add(
-            get_string('error_airequest', 'report_lifestory', $e->getMessage()),
+            get_string('error_airequest_unexpected', 'report_lifestory'),
             \core\output\notification::NOTIFY_ERROR
         );
     }

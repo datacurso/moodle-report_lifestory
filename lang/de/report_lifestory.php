@@ -34,6 +34,7 @@ $string['course'] = 'Kurs';
 $string['coursetotal'] = 'Kursgesamt';
 $string['error_ai_service'] = 'Fehler im KI-Dienst: {$a}';
 $string['error_airequest'] = 'Fehler bei der Kommunikation mit dem KI-Dienst: {$a}';
+$string['error_airequest_unexpected'] = 'Das KI-Feedback konnte nicht erstellt werden. Versuchen Sie es später erneut oder wenden Sie sich an den Administrator der Website.';
 $string['event:csvexported'] = 'Lebensgeschichte-CSV exportiert';
 $string['event:feedbackgenerated'] = 'KI-Feedback zur Lebensgeschichte generiert';
 $string['event:pdfexported'] = 'Lebensgeschichte-PDF exportiert';

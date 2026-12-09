@@ -34,6 +34,7 @@ $string['course'] = 'Cours';
 $string['coursetotal'] = 'Total du cours';
 $string['error_ai_service'] = 'Erreur du service IA : {$a}';
 $string['error_airequest'] = 'Erreur de communication avec le service IA : {$a}';
+$string['error_airequest_unexpected'] = 'Le retour IA n’a pas pu être généré. Réessayez plus tard ou contactez l’administrateur du site.';
 $string['event:csvexported'] = 'CSV de l’histoire de vie exporté';
 $string['event:feedbackgenerated'] = 'Feedback IA de l’histoire de vie généré';
 $string['event:pdfexported'] = 'PDF de l’histoire de vie exporté';

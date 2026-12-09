@@ -34,6 +34,7 @@ $string['course'] = 'Kursus';
 $string['coursetotal'] = 'Total kursus';
 $string['error_ai_service'] = 'Kesalahan layanan AI: {$a}';
 $string['error_airequest'] = 'Kesalahan komunikasi dengan layanan AI: {$a}';
+$string['error_airequest_unexpected'] = 'Umpan balik AI tidak dapat dibuat. Coba lagi nanti atau hubungi administrator situs.';
 $string['event:csvexported'] = 'CSV kisah hidup diekspor';
 $string['event:feedbackgenerated'] = 'Umpan balik AI kisah hidup dihasilkan';
 $string['event:pdfexported'] = 'PDF kisah hidup diekspor';

@@ -110,7 +110,7 @@ $searchhasmore = false;
 $selecteduser = null;
 
 if ($searchvalue !== '') {
-    $searchdata = student_search::search($searchvalue);
+    $searchdata = student_search::search($searchvalue, 10, $context);
     $searchresults = $searchdata['students'];
     $searchhasmore = $searchdata['hasmore'];
 }
@@ -123,7 +123,7 @@ if ($userid) {
         $selecteduser = [
             'id' => $selecteduser->id,
             'fullname' => fullname($selecteduser),
-            'email' => $selecteduser->email,
+            'email' => student_search::can_view_email($context) ? $selecteduser->email : '',
         ];
     }
 }

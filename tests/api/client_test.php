@@ -272,5 +272,8 @@ final class client_test extends \advanced_testcase {
         if (!class_exists(\aiprovider_datacurso\httpclient\ai_services_api::class)) {
             $this->markTestSkipped('aiprovider_datacurso is not installed.');
         }
+        // Since aiprovider_datacurso 1.10.0 every AI request is refused while the provider is disabled.
+        $this->resetAfterTest();
+        \core\plugininfo\aiprovider::enable_plugin('datacurso', 1);
     }
 }

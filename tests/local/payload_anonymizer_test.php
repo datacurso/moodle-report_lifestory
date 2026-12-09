@@ -252,7 +252,7 @@ final class payload_anonymizer_test extends \advanced_testcase {
         $result = payload_anonymizer::anonymize($payload);
         $tasks = $result['payload']['courses'][0]['sections'][0]['tasks'];
 
-        // 'Ana' and 'Torre' (3+ chars) are masked; 'de' and 'la' are not.
+        // The words 'Ana' and 'Torre' (3+ chars) are masked; 'de' and 'la' are not.
         $this->assertSame('La [STUDENT_NAME] de [STUDENT_NAME] es de piedra', $tasks[0]['feedback']);
         $this->assertSame('Se recomienda la lectura de [STUDENT_NAME]', $tasks[1]['feedback']);
         $this->assertSame('Ella es la mejor de todas', $tasks[2]['feedback']);

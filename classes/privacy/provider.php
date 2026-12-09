@@ -169,6 +169,7 @@ class provider implements
                 'courseid' => $record->courseid,
                 'feedback' => $record->feedback,
                 'usermodified' => transform::user($record->usermodified),
+                'scope' => empty($record->scope) ? null : json_decode($record->scope, true),
                 'timecreated' => transform::datetime($record->timecreated),
                 'timemodified' => transform::datetime($record->timemodified),
             ];
@@ -200,6 +201,8 @@ class provider implements
      * Delete user data for the specified user in the given context list.
      *
      * Rows where the user is the student the feedback is about are removed.
+     * Rows the user generated for other students are kept for those students,
+     * with the generator anonymised.
      *
      * @param approved_contextlist $contextlist The approved contexts for the user.
      * @return void
@@ -209,7 +212,9 @@ class provider implements
 
         foreach ($contextlist->get_contexts() as $context) {
             if ($context instanceof \context_system) {
-                $DB->delete_records('report_lifestory_feedback', ['studentid' => $contextlist->get_user()->id]);
+                $userid = $contextlist->get_user()->id;
+                $DB->delete_records('report_lifestory_feedback', ['studentid' => $userid]);
+                $DB->set_field('report_lifestory_feedback', 'usermodified', 0, ['usermodified' => $userid]);
                 return;
             }
         }
@@ -219,7 +224,8 @@ class provider implements
      * Delete data for multiple users within a single context.
      *
      * Rows where any of the approved users is the student the feedback is
-     * about are removed.
+     * about are removed. Rows they generated for other students are kept for
+     * those students, with the generator anonymised.
      *
      * @param approved_userlist $userlist The approved context and users to delete data for.
      * @return void
@@ -241,5 +247,6 @@ class provider implements
 
         [$insql, $inparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
         $DB->delete_records_select('report_lifestory_feedback', "studentid {$insql}", $inparams);
+        $DB->set_field_select('report_lifestory_feedback', 'usermodified', 0, "usermodified {$insql}", $inparams);
     }
 }

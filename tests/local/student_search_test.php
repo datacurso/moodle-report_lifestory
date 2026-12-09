@@ -353,6 +353,34 @@ final class student_search_test extends \advanced_testcase {
         $this->assertSame([(int)$student->id], self::ids(student_search::search('uinter')));
         $this->assertSame([(int)$student->id], self::ids(student_search::search('lifestory.example')));
         $this->assertSame([(int)$student->id], self::ids(student_search::search('vquintero@')));
+        $this->assertSame('vquintero@lifestory.example', student_search::search('lenti')['students'][0]['email']);
+    }
+
+    /**
+     * LIFESTORY-AUD-003: When the site does not show the email as an identity
+     * field, the search neither returns it nor matches on it.
+     */
+    public function test_search_hides_email_when_the_site_does_not_show_it(): void {
+        $this->resetAfterTest();
+
+        [$course1] = $this->create_courses_and_users();
+
+        $generator = $this->getDataGenerator();
+        $student = $generator->create_user([
+            'firstname' => 'Valentina',
+            'lastname' => 'Quintero',
+            'email' => 'vquintero@lifestory.example',
+        ]);
+        $generator->enrol_user($student->id, $course1->id, 'student');
+
+        $this->set_system_manager();
+        set_config('showuseridentity', '');
+
+        $this->assertFalse(student_search::can_view_email(\context_system::instance()));
+        $result = student_search::search('lenti');
+        $this->assertSame([(int)$student->id], self::ids($result));
+        $this->assertSame('', $result['students'][0]['email']);
+        $this->assertSame([], self::ids(student_search::search('vquintero@')));
     }
 
     /**
@@ -402,7 +430,7 @@ final class student_search_test extends \advanced_testcase {
         [$course1] = $this->create_courses_and_users();
 
         $generator = $this->getDataGenerator();
-        // 'q' appears in no other fixture name or generated email address.
+        // The letter 'q' appears in no other fixture name or generated email address.
         $student = $generator->create_user(['firstname' => 'Quirino', 'lastname' => 'Zabaleta']);
         $generator->enrol_user($student->id, $course1->id, 'student');
 

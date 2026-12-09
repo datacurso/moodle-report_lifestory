@@ -34,6 +34,7 @@ $string['course'] = 'Course';
 $string['coursetotal'] = 'Course total';
 $string['error_ai_service'] = 'AI service error: {$a}';
 $string['error_airequest'] = 'Error communicating with AI service: {$a}';
+$string['error_airequest_unexpected'] = 'The AI feedback could not be generated. Try again later or contact the site administrator.';
 $string['event:csvexported'] = 'Life story CSV exported';
 $string['event:feedbackgenerated'] = 'Life story AI feedback generated';
 $string['event:pdfexported'] = 'Life story PDF exported';

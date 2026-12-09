@@ -34,6 +34,7 @@ $string['course'] = 'Курс';
 $string['coursetotal'] = 'Итого по курсу';
 $string['error_ai_service'] = 'Ошибка службы ИИ: {$a}';
 $string['error_airequest'] = 'Ошибка при соединении со службой ИИ: {$a}';
+$string['error_airequest_unexpected'] = 'Не удалось сгенерировать отзыв ИИ. Повторите попытку позже или обратитесь к администратору сайта.';
 $string['event:csvexported'] = 'CSV истории жизни экспортирован';
 $string['event:feedbackgenerated'] = 'Отзыв ИИ по истории жизни сгенерирован';
 $string['event:pdfexported'] = 'PDF истории жизни экспортирован';

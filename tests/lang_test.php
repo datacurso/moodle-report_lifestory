@@ -39,6 +39,7 @@ final class lang_test extends \basic_testcase {
 
     /** @var string[] Strings added in the latest releases that every pack must carry. */
     private const RECENT_KEYS = [
+        'error_airequest_unexpected',
         'searchbutton',
         'searchmorematches',
         'searchnoresults',

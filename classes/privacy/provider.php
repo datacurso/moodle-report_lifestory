@@ -169,6 +169,7 @@ class provider implements
                 'courseid' => $record->courseid,
                 'feedback' => $record->feedback,
                 'usermodified' => transform::user($record->usermodified),
+                'scope' => empty($record->scope) ? null : json_decode($record->scope, true),
                 'timecreated' => transform::datetime($record->timecreated),
                 'timemodified' => transform::datetime($record->timemodified),
             ];

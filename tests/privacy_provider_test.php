@@ -204,6 +204,33 @@ final class privacy_provider_test extends provider_testcase {
     }
 
     /**
+     * REPORT-LIFESTORY-PRIV-001: The export includes the stored scope, the
+     * courses and hidden grade mode the feedback was generated with.
+     * @covers \report_lifestory\privacy\provider::export_user_data
+     */
+    public function test_export_user_data_includes_scope(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $student = $this->getDataGenerator()->create_user();
+        $scope = ['courses' => [12, 34], 'hidden' => [34]];
+        feedback_store::save($student->id, 0, 'Feedback with scope.', $scope);
+        $nostudent = $this->getDataGenerator()->create_user();
+        feedback_store::save($nostudent->id, 0, 'Feedback without scope.');
+
+        $context = \context_system::instance();
+        provider::export_user_data(new approved_contextlist($student, 'report_lifestory', [$context->id]));
+        $row = reset(writer::with_context($context)->get_data([get_string('lifestory', 'report_lifestory')])->feedback);
+        $this->assertSame($scope, $row->scope);
+
+        writer::reset();
+        provider::export_user_data(new approved_contextlist($nostudent, 'report_lifestory', [$context->id]));
+        $row = reset(writer::with_context($context)->get_data([get_string('lifestory', 'report_lifestory')])->feedback);
+        $this->assertTrue(property_exists($row, 'scope'));
+        $this->assertNull($row->scope);
+    }
+
+    /**
      * MDL-INT-022: The export of a generator includes both the feedback about
      * them and the feedback they generated for other students.
      * @covers \report_lifestory\privacy\provider::export_user_data

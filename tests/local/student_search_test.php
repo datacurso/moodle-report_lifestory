@@ -430,7 +430,7 @@ final class student_search_test extends \advanced_testcase {
         [$course1] = $this->create_courses_and_users();
 
         $generator = $this->getDataGenerator();
-        // 'q' appears in no other fixture name or generated email address.
+        // The letter 'q' appears in no other fixture name or generated email address.
         $student = $generator->create_user(['firstname' => 'Quirino', 'lastname' => 'Zabaleta']);
         $generator->enrol_user($student->id, $course1->id, 'student');
 

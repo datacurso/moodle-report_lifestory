@@ -47,7 +47,6 @@ $userid = optional_param('userid', 0, PARAM_INT);
 $courseid = optional_param('id', 0, PARAM_INT);
 $action = optional_param('action', '', PARAM_ALPHA);
 $searchvalue = optional_param('searchvalue', '', PARAM_TEXT);
-$feedbackraw = optional_param('feedbackraw', '', PARAM_RAW);
 
 require_login();
 plugin_settings::require_enabled('report_lifestory');
@@ -198,7 +197,6 @@ if ($userid && $action === 'feedback') {
             $replytext = get_string('noresponse', 'report_lifestory');
         }
 
-        $feedbackraw = $replytext;
         $feedbackid = feedback_store::save($userid, $courseid, $replytext, $scope);
         feedback_generated::create_for_student($userid, $context, $courseid, $feedbackid)->trigger();
         $feedbackhtml = html_writer::div(
@@ -239,7 +237,6 @@ if ($userid && $feedbackhtml === null) {
             format_text($storedrecord->feedback, FORMAT_MARKDOWN),
             'report_lifestory-feedbackcontent bg-light p-3 rounded'
         );
-        $feedbackraw = $storedrecord->feedback;
         $feedbackdate = userdate($storedrecord->timemodified);
         $hasstoredfeedback = true;
     }
@@ -285,7 +282,6 @@ $templatecontext = [
     'hascourses' => !empty($coursesdata),
     'courses' => $coursesdata,
     'feedback' => $feedbackhtml,
-    'feedbackraw' => $feedbackraw,
     'showfeedback' => !empty($feedbackhtml),
     'feedbackdateline' => $feedbackdate !== null
         ? get_string('feedbackgeneratedon', 'report_lifestory', $feedbackdate)

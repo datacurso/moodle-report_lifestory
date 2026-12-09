@@ -175,7 +175,10 @@ final class csv_exporter_test extends \advanced_testcase {
         }
 
         $this->assertSame(
-            ['Evaluación de diseño ñandú über', 'Leçon d\'œuvre à côté', 'Prüfung größe ßtraße', '85', '0-10.00', 'Avaliação lição'],
+            [
+                'Evaluación de diseño ñandú über', 'Leçon d\'œuvre à côté', 'Prüfung größe ßtraße', '85', '0-10.00',
+                'Avaliação lição',
+            ],
             $rows[1]
         );
         $this->assertSame(
@@ -193,7 +196,10 @@ final class csv_exporter_test extends \advanced_testcase {
         $rows = self::parse_csv(csv_exporter::build_csv(self::create_payload()));
 
         $this->assertSame(
-            ['Evaluación de diseño ñandú über', 'Leçon d\'œuvre à côté', 'Section total', '85', '0-10.00', 'Solid progress overall'],
+            [
+                'Evaluación de diseño ñandú über', 'Leçon d\'œuvre à côté', 'Section total', '85', '0-10.00',
+                'Solid progress overall',
+            ],
             $rows[4]
         );
         $this->assertSame(

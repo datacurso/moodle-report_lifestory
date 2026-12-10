@@ -1,3 +1,11 @@
+## [Unreleased]
+
+### 🔄 Changed
+
+- AI request limit: the Datacurso AI Provider limits the AI feedback per user and has it on by default with a documented value of 10 requests per user per hour (charged to the user who clicks, not to the analyzed student). An unconfigured site is not refused: the default applies and an administrator can change it or turn it off. The README documents it
+- When the limit is reached the page shows a normal error notification with the time to try again, without going through the developer debugging line that turned it into an error page on development sites. Any other AI failure keeps its debugging line and notification (`tests/local/ai_failure_test.php`)
+- The pseudonym sent in place of the user ids is never numeric (it could read as a user id for the provider in about one case in a thousand), so the limit is always charged to the person who clicks (`tests/local/payload_anonymizer_test.php`)
+
 ## [1.0.9] - 2026-11-12
 
 **Compatibility note:** This version is compatible only with **Moodle 4.5**.

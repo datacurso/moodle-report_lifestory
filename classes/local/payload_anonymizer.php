@@ -167,7 +167,18 @@ class payload_anonymizer {
     private static function pseudonymize(string $field, string $value): string {
         global $CFG;
 
-        return substr(hash_hmac('sha256', $field . ':' . $value, $CFG->siteidentifier), 0, 16);
+        $pseudonym = substr(hash_hmac('sha256', $field . ':' . $value, $CFG->siteidentifier), 0, 16);
+
+        // The provider charges the request limit to the numeric user a payload names and, when it names none,
+        // to the user of the session, which is the person who clicked. The pseudonym is meant to be no user
+        // id at all, but a hexadecimal string made only of digits, or of digits and one "e", reads as a
+        // number: the provider would then charge that number instead of the person. Replacing the first
+        // character in that rare case keeps every other pseudonym unchanged.
+        if (is_numeric($pseudonym)) {
+            $pseudonym = 'x' . substr($pseudonym, 1);
+        }
+
+        return $pseudonym;
     }
 
     /**

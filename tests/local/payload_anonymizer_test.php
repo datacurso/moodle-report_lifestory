@@ -334,4 +334,30 @@ final class payload_anonymizer_test extends \advanced_testcase {
         $this->assertStringNotContainsString('maría', $lower);
         $this->assertStringNotContainsString('pérez', $lower);
     }
+
+    /**
+     * A pseudonym never reads as a number, so the provider charges the person who clicked.
+     *
+     * The provider charges the numeric user a payload names. A pseudonym made only of digits, or of digits and
+     * one "e", is numeric, so the test looks for a site identifier that would produce one and checks the guard.
+     */
+    public function test_pseudonym_is_never_numeric(): void {
+        global $CFG;
+        $this->resetAfterTest();
+
+        $found = false;
+        for ($i = 0; $i < 300000 && !$found; $i++) {
+            $raw = substr(hash_hmac('sha256', 'userid:5', 'site' . $i), 0, 16);
+            if (is_numeric($raw)) {
+                $CFG->siteidentifier = 'site' . $i;
+                $found = true;
+            }
+        }
+        $this->assertTrue($found, 'A site identifier that yields a numeric pseudonym must exist.');
+
+        $result = payload_anonymizer::anonymize(['userid' => '5', 'student_id' => '42']);
+
+        $this->assertFalse(is_numeric($result['payload']['userid']));
+        $this->assertSame(16, strlen($result['payload']['userid']));
+    }
 }

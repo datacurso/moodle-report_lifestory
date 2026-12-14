@@ -31,6 +31,7 @@ global $CFG;
 require_once($CFG->libdir . '/filelib.php');
 
 use aiprovider_datacurso\httpclient\datacurso_api_base;
+use aiprovider_datacurso\local\outbound_privacy;
 use report_lifestory\local\payload_anonymizer;
 use report_lifestory\local\payload_builder;
 
@@ -72,7 +73,6 @@ final class client_test extends \advanced_testcase {
     private static function create_payload(): array {
         return [
             'userid' => '5',
-            'student_id' => '42',
             'student_name' => 'María José Pérez',
             'courses' => [
                 [
@@ -217,6 +217,8 @@ final class client_test extends \advanced_testcase {
      * placeholder, pseudonymised identifiers and no site identifier.
      */
     public function test_anonymized_payload_matches_service_contract(): void {
+        global $USER;
+
         $this->resetAfterTest();
 
         $generator = $this->getDataGenerator();
@@ -229,12 +231,13 @@ final class client_test extends \advanced_testcase {
 
         $payload = payload_anonymizer::anonymize(payload_builder::build($student->id))['payload'];
 
-        $this->assertSame(['userid', 'student_id', 'student_name', 'courses'], array_keys($payload));
+        $this->assertSame(['userid', 'student_name', 'courses'], array_keys($payload));
         $this->assertArrayNotHasKey('site_id', $payload);
 
         $this->assertSame('[STUDENT_NAME]', $payload['student_name']);
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{16}$/', $payload['userid']);
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{16}$/', $payload['student_id']);
+        $this->assertSame(outbound_privacy::pseudonymise_userid($USER->id), $payload['userid']);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $payload['userid']);
+        $this->assertArrayNotHasKey('student_id', $payload);
 
         $this->assertIsArray($payload['courses']);
         $this->assertCount(1, $payload['courses']);

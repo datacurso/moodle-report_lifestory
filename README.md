@@ -84,6 +84,10 @@ The “Generate AI Feedback” button activates the artificial intelligence engi
 
    ![Search](./_docs/images/report_lifestory_search_feedback_ai.png)
 
+## Data sent to the AI service
+
+Only what the analysis needs leaves the site: course, section and activity names, grades, ranges and percentages, and the teacher feedback texts. The student's name is replaced by a placeholder (including inside the feedback texts) and restored locally when the answer is shown. No identifier of the student is sent. The requester is identified only by the pseudonym of the AI provider, never by the Moodle user id. Exports to CSV and PDF are generated on the site and send nothing.
+
 ## Button CSV
 
 The CSV export button allows administrators and teachers to generate a downloadable file containing all the student’s consolidated data.

@@ -25,6 +25,8 @@
 
 namespace report_lifestory\local;
 
+use aiprovider_datacurso\local\outbound_privacy;
+
 /**
  * Unit tests for the anonymization of AI payloads.
  *
@@ -65,7 +67,6 @@ final class payload_anonymizer_test extends \advanced_testcase {
         return [
             'site_id' => 'abc123sitehash',
             'userid' => '5',
-            'student_id' => '42',
             'student_name' => 'María José Pérez',
             'courses' => [
                 [
@@ -124,8 +125,8 @@ final class payload_anonymizer_test extends \advanced_testcase {
     }
 
     /**
-     * MDL-UNIT-016: Identifier fields become deterministic 16-hex-char
-     * pseudonyms that differ from the real ids and are never restored.
+     * MDL-UNIT-016: The user id becomes the AI provider's shared 32-hex-char
+     * pseudonym, deterministic, different from the real id and never restored.
      */
     public function test_identifier_fields_are_pseudonymized(): void {
         $this->set_fixed_site_identifier();
@@ -134,19 +135,17 @@ final class payload_anonymizer_test extends \advanced_testcase {
         $second = payload_anonymizer::anonymize(self::create_payload());
 
         $userid = $first['payload']['userid'];
-        $studentid = $first['payload']['student_id'];
 
         $this->assertNotSame('5', $userid);
-        $this->assertNotSame('42', $studentid);
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{16}$/', $userid);
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{16}$/', $studentid);
-        $this->assertNotSame($userid, $studentid);
-        $this->assertStringNotContainsString('5', $userid);
-        $this->assertStringNotContainsString('42', $studentid);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $userid);
+        $this->assertSame(outbound_privacy::pseudonymise_userid('5'), $userid);
 
-        // Deterministic: two anonymize calls produce the same pseudonyms.
+        // Deterministic: two anonymize calls produce the same pseudonym.
         $this->assertSame($userid, $second['payload']['userid']);
-        $this->assertSame($studentid, $second['payload']['student_id']);
+
+        // An already derived pseudonym is kept as is, not pseudonymised twice.
+        $again = payload_anonymizer::anonymize(['userid' => $userid] + self::create_payload());
+        $this->assertSame($userid, $again['payload']['userid']);
 
         // Pseudonyms are never added to the replacements map.
         $this->assertSame(['[STUDENT_NAME]' => 'María José Pérez'], $first['replacements']);
@@ -163,17 +162,14 @@ final class payload_anonymizer_test extends \advanced_testcase {
         $first = payload_anonymizer::anonymize($payload);
 
         $payload['userid'] = '6';
-        $payload['student_id'] = '43';
         $second = payload_anonymizer::anonymize($payload);
 
         $this->assertNotSame($first['payload']['userid'], $second['payload']['userid']);
-        $this->assertNotSame($first['payload']['student_id'], $second['payload']['student_id']);
 
-        $reply = 'Student ' . $first['payload']['student_id'] . ' requested by ' . $first['payload']['userid'];
+        $reply = 'Student requested by ' . $first['payload']['userid'];
         $restored = payload_anonymizer::deanonymize_text($reply, $first['replacements']);
 
         $this->assertSame($reply, $restored);
-        $this->assertStringNotContainsString(' 42', $restored);
     }
 
     /**

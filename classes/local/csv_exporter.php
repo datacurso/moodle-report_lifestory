@@ -143,12 +143,13 @@ class csv_exporter {
      * render international characters correctly.
      *
      * @param array $payload Student data payload.
+     * @param int $studentid Moodle id of the student, used only for the local file name.
      * @return void
      */
-    public static function export(array $payload): void {
+    public static function export(array $payload, int $studentid): void {
         $csv = self::build_csv($payload);
 
-        $filename = 'history_' . $payload['student_id'] . '.csv';
+        $filename = 'history_' . $studentid . '.csv';
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
         echo "\xEF\xBB\xBF" . $csv;

@@ -80,7 +80,6 @@ final class csv_exporter_test extends \advanced_testcase {
      */
     private static function create_payload(): array {
         return [
-            'student_id' => '42',
             'courses' => [
                 [
                     'name' => 'Evaluación de diseño ñandú über',
@@ -283,7 +282,7 @@ final class csv_exporter_test extends \advanced_testcase {
         $payload['student_name'] = 'Alpha Alpine';
 
         ob_start();
-        csv_exporter::export($payload);
+        csv_exporter::export($payload, 42);
         ob_end_clean();
 
         $headers = xdebug_get_headers();
@@ -329,7 +328,7 @@ final class csv_exporter_test extends \advanced_testcase {
         }, E_WARNING);
         ob_start();
         try {
-            csv_exporter::export($payload);
+            csv_exporter::export($payload, 42);
         } finally {
             $output = ob_get_clean();
             restore_error_handler();

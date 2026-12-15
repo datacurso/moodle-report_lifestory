@@ -31,21 +31,22 @@ use core\output\notification as notification_output;
  * Turns a failed AI request into a notification.
  */
 class ai_failure {
-    /** @var string Error code of the Datacurso AI provider when a request or credit limit is reached. */
-    private const RATE_LIMIT_ERRORCODE = 'error_ratelimit_exceeded';
+    /** @var string[] Error codes of the Datacurso AI provider when a limit is reached or a request is still running. */
+    private const RATE_LIMIT_ERRORCODES = ['error_ratelimit_exceeded', 'error_request_in_progress'];
 
     /** @var string Component that raises that error. */
     private const RATE_LIMIT_MODULE = 'aiprovider_datacurso';
 
     /**
-     * Whether the failure is the provider refusing the request because the user reached the limit.
+     * Whether the failure is the provider refusing the request because the user reached the limit, or because
+     * a previous request of the user is still running.
      *
      * @param \Throwable $e The failure.
      * @return bool
      */
     public static function is_rate_limit(\Throwable $e): bool {
         return $e instanceof \moodle_exception
-            && $e->errorcode === self::RATE_LIMIT_ERRORCODE
+            && in_array($e->errorcode, self::RATE_LIMIT_ERRORCODES, true)
             && $e->module === self::RATE_LIMIT_MODULE;
     }
 

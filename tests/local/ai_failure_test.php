@@ -77,6 +77,23 @@ final class ai_failure_test extends \advanced_testcase {
     }
 
     /**
+     * A request that is still running is told apart too, and is shown as a plain notification.
+     */
+    public function test_request_in_progress_is_a_notification_without_debugging(): void {
+        $this->resetAfterTest();
+        $failure = new \aiprovider_datacurso\local\request_in_progress(time() + 5);
+
+        $this->assertTrue(ai_failure::is_rate_limit($failure));
+        $this->assertFalse(ai_failure::is_rate_limit(new \moodle_exception('error_request_in_progress', 'moodle')));
+
+        ai_failure::notify($failure);
+
+        $this->assertDebuggingNotCalled();
+        $messages = self::pending_messages();
+        $this->assertSame([$failure->getMessage()], $messages);
+    }
+
+    /**
      * Any other provider failure still leaves its developer debugging line and the generic notification.
      */
     public function test_other_failures_keep_the_developer_debugging_line(): void {

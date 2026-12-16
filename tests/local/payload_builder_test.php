@@ -293,13 +293,13 @@ final class payload_builder_test extends \advanced_testcase {
 
         $payload = payload_builder::build($student->id);
 
-        $this->assertSame(['userid', 'student_id', 'student_name', 'courses'], array_keys($payload));
+        $this->assertSame(['userid', 'student_name', 'courses'], array_keys($payload));
         $this->assertArrayNotHasKey('site_id', $payload);
     }
 
     /**
-     * MDL-UNIT-007: The root fields hold the requester id, the student id and
-     * the student's full name, and each course entry carries its name, its
+     * MDL-UNIT-007: The root fields hold the requester id and the
+     * student's full name, with no student identifier, and each course entry carries its name, its
      * sections and its course total.
      */
     public function test_payload_root_values_and_course_entry_keys(): void {
@@ -312,7 +312,7 @@ final class payload_builder_test extends \advanced_testcase {
         $payload = payload_builder::build($student->id);
 
         $this->assertSame((string)$USER->id, $payload['userid']);
-        $this->assertSame((string)$student->id, $payload['student_id']);
+        $this->assertArrayNotHasKey('student_id', $payload);
         $this->assertSame(fullname($student), $payload['student_name']);
 
         $this->assertCount(1, $payload['courses']);
@@ -336,7 +336,7 @@ final class payload_builder_test extends \advanced_testcase {
         $payload = payload_builder::build($loner->id);
 
         $this->assertSame([], $payload['courses']);
-        $this->assertSame((string)$loner->id, $payload['student_id']);
+        $this->assertArrayNotHasKey('student_id', $payload);
     }
 
     /**

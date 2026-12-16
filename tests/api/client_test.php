@@ -31,6 +31,7 @@ global $CFG;
 require_once($CFG->libdir . '/filelib.php');
 
 use aiprovider_datacurso\httpclient\datacurso_api_base;
+use aiprovider_datacurso\local\outbound_privacy;
 use report_lifestory\local\payload_anonymizer;
 use report_lifestory\local\payload_builder;
 
@@ -50,27 +51,13 @@ use report_lifestory\local\payload_builder;
  */
 final class client_test extends \advanced_testcase {
     /**
-     * Skips the test when the Datacurso AI provider is not installed.
-     *
-     * The provider is a dependency of the plugin but CI environments may run
-     * the plugin tests without it, as the other Datacurso plugins do.
-     *
-     * @return void
-     */
-    private function skip_without_provider(): void {
-        if (!class_exists(datacurso_api_base::class)) {
-            $this->markTestSkipped('aiprovider_datacurso is not installed; the AI client cannot run.');
-        }
-    }
-
-    /**
      * Configures a license key and queues the mocked HTTP responses.
      *
      * @param string $analysisreply Raw body returned by the analysis endpoint.
      * @return void
      */
     private function mock_ai_service(string $analysisreply): void {
-        $this->skip_without_provider();
+        $this->require_ai_provider();
         $this->resetAfterTest();
         set_config('licensekey', 'test-license-key', 'aiprovider_datacurso');
 
@@ -87,7 +74,6 @@ final class client_test extends \advanced_testcase {
     private static function create_payload(): array {
         return [
             'userid' => '5',
-            'student_id' => '42',
             'student_name' => 'María José Pérez',
             'courses' => [
                 [
@@ -168,7 +154,7 @@ final class client_test extends \advanced_testcase {
      * with a Moodle exception before contacting the analysis service.
      */
     public function test_send_to_ai_without_license_key_throws(): void {
-        $this->skip_without_provider();
+        $this->require_ai_provider();
         $this->resetAfterTest();
         unset_config('licensekey', 'aiprovider_datacurso');
 
@@ -181,6 +167,7 @@ final class client_test extends \advanced_testcase {
      * the provider layer adds it.
      */
     public function test_report_payload_has_no_site_id(): void {
+        $this->require_ai_provider();
         $this->resetAfterTest();
 
         $generator = $this->getDataGenerator();
@@ -204,7 +191,7 @@ final class client_test extends \advanced_testcase {
     public function test_provider_site_uuid_is_random_persistent_and_url_independent(): void {
         global $CFG;
 
-        $this->skip_without_provider();
+        $this->require_ai_provider();
         $this->resetAfterTest();
         unset_config('site_uuid', 'aiprovider_datacurso');
 
@@ -229,6 +216,9 @@ final class client_test extends \advanced_testcase {
      * placeholder, pseudonymised identifiers and no site identifier.
      */
     public function test_anonymized_payload_matches_service_contract(): void {
+        global $USER;
+
+        $this->require_ai_provider();
         $this->resetAfterTest();
 
         $generator = $this->getDataGenerator();
@@ -241,12 +231,13 @@ final class client_test extends \advanced_testcase {
 
         $payload = payload_anonymizer::anonymize(payload_builder::build($student->id))['payload'];
 
-        $this->assertSame(['userid', 'student_id', 'student_name', 'courses'], array_keys($payload));
+        $this->assertSame(['userid', 'student_name', 'courses'], array_keys($payload));
         $this->assertArrayNotHasKey('site_id', $payload);
 
         $this->assertSame('[STUDENT_NAME]', $payload['student_name']);
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{16}$/', $payload['userid']);
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{16}$/', $payload['student_id']);
+        $this->assertSame(outbound_privacy::pseudonymise_userid($USER->id), $payload['userid']);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $payload['userid']);
+        $this->assertArrayNotHasKey('student_id', $payload);
 
         $this->assertIsArray($payload['courses']);
         $this->assertCount(1, $payload['courses']);
@@ -272,5 +263,20 @@ final class client_test extends \advanced_testcase {
 
         $this->assertSame('Contract item', $payload['courses'][0]['sections'][0]['tasks'][0]['name']);
         $this->assertSame(7.0, $payload['courses'][0]['sections'][0]['tasks'][0]['grade']);
+    }
+
+    /**
+     * Skip when the Datacurso AI provider is absent: the code under test sends through its HTTP client.
+     *
+     * @return void
+     */
+    private function require_ai_provider(): void {
+        // The CI pipeline does not install declared dependencies; without the Datacurso AI provider this test cannot run.
+        if (!class_exists(\aiprovider_datacurso\httpclient\ai_services_api::class)) {
+            $this->markTestSkipped('aiprovider_datacurso is not installed.');
+        }
+        // Since aiprovider_datacurso 1.10.0 every AI request is refused while the provider is disabled.
+        $this->resetAfterTest();
+        \core\plugininfo\aiprovider::enable_plugin('datacurso', 1);
     }
 }

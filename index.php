@@ -47,7 +47,6 @@ $userid = optional_param('userid', 0, PARAM_INT);
 $courseid = optional_param('id', 0, PARAM_INT);
 $action = optional_param('action', '', PARAM_ALPHA);
 $searchvalue = optional_param('searchvalue', '', PARAM_TEXT);
-$feedbackraw = optional_param('feedbackraw', '', PARAM_RAW);
 
 require_login();
 // Refuse while the report is disabled in the Datacurso AI provider for the tenant of the viewer, whatever the course.
@@ -85,7 +84,7 @@ if ($userid && $action === 'csv') {
         redirect(new moodle_url('/report/lifestory/index.php', ['userid' => $userid, 'id' => $courseid]));
     }
     csv_exported::create_for_student($userid, $context, $courseid)->trigger();
-    csv_exporter::export($payload);
+    csv_exporter::export($payload, $userid);
     exit;
 }
 
@@ -111,7 +110,7 @@ $searchhasmore = false;
 $selecteduser = null;
 
 if ($searchvalue !== '') {
-    $searchdata = student_search::search($searchvalue);
+    $searchdata = student_search::search($searchvalue, 10, $context);
     $searchresults = $searchdata['students'];
     $searchhasmore = $searchdata['hasmore'];
 }
@@ -124,7 +123,7 @@ if ($userid) {
         $selecteduser = [
             'id' => $selecteduser->id,
             'fullname' => fullname($selecteduser),
-            'email' => $selecteduser->email,
+            'email' => student_search::can_view_email($context) ? $selecteduser->email : '',
         ];
     }
 }
@@ -199,7 +198,6 @@ if ($userid && $action === 'feedback') {
             $replytext = get_string('noresponse', 'report_lifestory');
         }
 
-        $feedbackraw = $replytext;
         $feedbackid = feedback_store::save($userid, $courseid, $replytext, $scope);
         feedback_generated::create_for_student($userid, $context, $courseid, $feedbackid)->trigger();
         $feedbackhtml = html_writer::div(
@@ -222,10 +220,11 @@ if ($userid && $action === 'feedback') {
             \core\output\notification::NOTIFY_ERROR
         );
     } catch (\Throwable $e) {
+        // Unexpected errors keep their technical detail for developers only.
         debugging(get_string('unexpected_ai_error', 'report_lifestory', $e->getMessage()), DEBUG_DEVELOPER);
 
         \core\notification::add(
-            get_string('error_airequest', 'report_lifestory', $e->getMessage()),
+            get_string('error_airequest_unexpected', 'report_lifestory'),
             \core\output\notification::NOTIFY_ERROR
         );
     }
@@ -239,7 +238,6 @@ if ($userid && $feedbackhtml === null) {
             format_text($storedrecord->feedback, FORMAT_MARKDOWN),
             'report_lifestory-feedbackcontent bg-light p-3 rounded'
         );
-        $feedbackraw = $storedrecord->feedback;
         $feedbackdate = userdate($storedrecord->timemodified);
         $hasstoredfeedback = true;
     }
@@ -285,7 +283,6 @@ $templatecontext = [
     'hascourses' => !empty($coursesdata),
     'courses' => $coursesdata,
     'feedback' => $feedbackhtml,
-    'feedbackraw' => $feedbackraw,
     'showfeedback' => !empty($feedbackhtml),
     'feedbackdateline' => $feedbackdate !== null
         ? get_string('feedbackgeneratedon', 'report_lifestory', $feedbackdate)

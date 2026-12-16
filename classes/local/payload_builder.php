@@ -214,7 +214,6 @@ class payload_builder {
 
         $payload = [
             'userid' => (string)$USER->id,
-            'student_id' => (string)$user->id,
             'student_name' => \fullname($user),
             'courses' => [],
         ];

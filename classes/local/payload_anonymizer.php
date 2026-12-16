@@ -24,6 +24,8 @@
 
 namespace report_lifestory\local;
 
+use aiprovider_datacurso\local\outbound_privacy;
+
 /**
  * Handles anonymization/de-anonymization for AI payloads.
  */
@@ -38,18 +40,18 @@ class payload_anonymizer {
     ];
 
     /**
-     * Fields whose values are replaced with deterministic pseudonyms.
+     * Fields whose values are replaced with the AI provider's shared user pseudonym.
      *
      * @var string[]
      */
-    private const PSEUDONYMIZED_FIELDS = ['userid', 'student_id'];
+    private const PSEUDONYMIZED_FIELDS = ['userid'];
 
     /**
      * Anonymize configured payload fields.
      *
      * Masks the student name inside every feedback text, replaces the
-     * configured direct fields with placeholders, and swaps identifier
-     * fields for deterministic pseudonyms.
+     * configured direct fields with placeholders, and swaps the requester
+     * identifier for the pseudonym the whole Datacurso suite shares.
      *
      * @param array $payload Original payload.
      * @return array{payload: array, replacements: array<string, string>}
@@ -74,7 +76,7 @@ class payload_anonymizer {
         // map: the AI reply never echoes them back.
         foreach (self::PSEUDONYMIZED_FIELDS as $field) {
             if (isset($payload[$field]) && is_string($payload[$field]) && $payload[$field] !== '') {
-                $payload[$field] = self::pseudonymize($field, $payload[$field]);
+                $payload[$field] = outbound_privacy::pseudonymise_userid_value($payload[$field]);
             }
         }
 
@@ -151,23 +153,6 @@ class payload_anonymizer {
         $collapsed = preg_replace('/' . $quoted . '(?:\s*' . $quoted . ')+/u', $placeholder, $text);
 
         return $collapsed ?? $text;
-    }
-
-    /**
-     * Build a deterministic pseudonym for an identifier field value.
-     *
-     * The pseudonym is the first 16 hex characters of an HMAC-SHA256 of
-     * the field name and value, keyed with the site identifier, so the
-     * same identifier always maps to the same pseudonym on a given site.
-     *
-     * @param string $field Payload field name.
-     * @param string $value Original identifier value.
-     * @return string 16-character hexadecimal pseudonym.
-     */
-    private static function pseudonymize(string $field, string $value): string {
-        global $CFG;
-
-        return substr(hash_hmac('sha256', $field . ':' . $value, $CFG->siteidentifier), 0, 16);
     }
 
     /**

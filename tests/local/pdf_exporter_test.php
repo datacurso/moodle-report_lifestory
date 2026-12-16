@@ -84,7 +84,6 @@ final class pdf_exporter_test extends \advanced_testcase {
     private static function create_payload(): array {
         return [
             'userid' => '2',
-            'student_id' => '42',
             'student_name' => 'Alpha Alpine',
             'courses' => [
                 [
@@ -236,7 +235,7 @@ final class pdf_exporter_test extends \advanced_testcase {
      * @return void
      */
     public function test_build_html_without_courses_shows_notice(): void {
-        $payload = ['userid' => '2', 'student_id' => '42', 'student_name' => 'Alpha Alpine', 'courses' => []];
+        $payload = ['userid' => '2', 'student_name' => 'Alpha Alpine', 'courses' => []];
         $html = pdf_exporter::build_html('Alpha Alpine', 'Great progress.', $payload);
 
         $this->assertStringContainsString(get_string('nocoursesavailable', 'report_lifestory'), $html);

@@ -72,7 +72,7 @@ class search_students extends external_api {
 
         require_capability('report/lifestory:view', $context);
 
-        $searchdata = student_search::search($params['query'], 10, $params['courseid']);
+        $searchdata = student_search::search($params['query'], 10, $params['courseid'], $context);
 
         $results = [];
         foreach ($searchdata['students'] as $student) {

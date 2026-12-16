@@ -1,3 +1,24 @@
+## [2.0.1] - 2026-12-15
+
+**Compatibility note:** This version is compatible from **Moodle 5.0** to **Moodle 5.3**.
+
+### 🔄 Changed
+
+- Send the user pseudonym of the AI provider (the one shared by the whole Datacurso suite) instead of a plugin-specific code, so the requester can be linked to their data across the suite
+- Show a generic message when the AI feedback fails with an unexpected error instead of the raw exception text (LIFESTORY-AUD-005); the detail is kept for developers in the debugging output, and the new string `error_airequest_unexpected` is available in every language pack
+- Show the student email in the search results, on the report page and in the `report_lifestory_search_students` web service, and match the search text against it, only when the site shows it to the current user (`showuseridentity` and `moodle/site:viewuseridentity`); otherwise the email is neither read, matched nor displayed (LIFESTORY-AUD-003)
+
+### 🐞 Fixed
+
+- Neutralise spreadsheet formulas in the CSV export: course, section, activity and feedback texts that start with `=`, `+`, `-`, `@`, a tab or a carriage return (also after leading spaces) get a leading single quote, so they are shown as literal text; the grade and range columns are unchanged (REPORT-LIFESTORY-SEC-001)
+- Anonymise the user in the feedback they generated for other students when their personal data is deleted through the privacy API: those rows are kept for their students and `usermodified` is set to 0 (REPORT-LIFESTORY-PRIV-002, LIFESTORY-AUD-001)
+- Include the `scope` of each stored AI feedback in the privacy export, as the privacy declaration already stated (REPORT-LIFESTORY-PRIV-001, LIFESTORY-AUD-002)
+- Delete the AI feedback stored for a course when that course is deleted; feedback stored for all courses is kept (LIFESTORY-AUD-004)
+- Stop reading the unused `feedbackraw` request parameter in the report page (LIFESTORY-AUD-006)
+- Stop sending the student identifier to the AI service, which does not use it; the CSV file name keeps using the student id locally
+- Remove the timezone, which the plugin never sends, and the student identifier from the privacy declaration, and describe the requester pseudonym accurately in every language pack
+- Enable the Datacurso provider in the API client tests, which failed wherever the provider is installed and disabled
+
 ## [2.0.0] - 2026-11-12
 
 **Compatibility note:** This version is compatible from **Moodle 5.0** to **Moodle 5.3**.

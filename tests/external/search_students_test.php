@@ -83,13 +83,17 @@ final class search_students_test extends \externallib_advanced_testcase {
      * Creates a role holding the report view capability and assigns it to a user.
      *
      * @param int $userid The user receiving the role.
+     * @param bool $viewidentity Whether the role may also see the identity fields (email) of other users.
      * @return void
      */
-    private function assign_report_view_role(int $userid): void {
+    private function assign_report_view_role(int $userid, bool $viewidentity = true): void {
         $systemcontext = \context_system::instance();
 
         $roleid = create_role('Life story viewer', 'lifeviewer' . $userid, '');
         assign_capability('report/lifestory:view', CAP_ALLOW, $roleid, $systemcontext->id);
+        if ($viewidentity) {
+            assign_capability('moodle/site:viewuseridentity', CAP_ALLOW, $roleid, $systemcontext->id);
+        }
         role_assign($roleid, $userid, $systemcontext->id);
     }
 
@@ -239,6 +243,35 @@ final class search_students_test extends \externallib_advanced_testcase {
         // Cleaning against the declared structure must accept the raw result unchanged.
         $clean = external_api::clean_returnvalue(search_students::execute_returns(), $raw);
         $this->assertSame($raw, $clean);
+    }
+
+    /**
+     * LIFESTORY-AUD-003: A viewer who may not see the identity of other users
+     * gets the student without the email, and the result keeps the contract.
+     */
+    public function test_execute_hides_email_without_view_identity(): void {
+        $this->resetAfterTest();
+
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $student = $generator->create_user([
+            'firstname' => 'Alpha',
+            'lastname' => 'Alpine',
+            'email' => 'alpha.alpine@example.com',
+        ]);
+        $generator->enrol_user($student->id, $course->id, 'student');
+        $viewer = $generator->create_user();
+        $generator->enrol_user($viewer->id, $course->id, 'editingteacher');
+        $this->assign_report_view_role($viewer->id, false);
+        $this->setUser($viewer);
+
+        $raw = search_students::execute('Alpha');
+
+        $this->assertCount(1, $raw['students']);
+        $this->assertSame((int)$student->id, $raw['students'][0]['id']);
+        $this->assertSame('', $raw['students'][0]['email']);
+        $this->assertSame([], search_students::execute('alpha.alpine@')['students']);
+        $this->assertSame($raw, external_api::clean_returnvalue(search_students::execute_returns(), $raw));
     }
 
     /**

@@ -40,6 +40,19 @@ use aiprovider_datacurso\local\outbound_privacy;
  */
 final class payload_anonymizer_test extends \advanced_testcase {
     /**
+     * Skip when the Datacurso AI provider is absent: the anonymizer derives the user pseudonym with its helper.
+     *
+     * @return void
+     */
+    protected function setUp(): void {
+        parent::setUp();
+        // The CI pipeline does not install declared dependencies; without the Datacurso AI provider these tests cannot run.
+        if (!class_exists(outbound_privacy::class)) {
+            $this->markTestSkipped('aiprovider_datacurso is not installed.');
+        }
+    }
+
+    /**
      * Builds a task or total entry with the payload shape used by the builder.
      *
      * @param string $name Item name.

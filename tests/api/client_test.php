@@ -169,6 +169,7 @@ final class client_test extends \advanced_testcase {
      * the provider layer adds it.
      */
     public function test_report_payload_has_no_site_id(): void {
+        $this->require_ai_provider();
         $this->resetAfterTest();
 
         $generator = $this->getDataGenerator();
@@ -219,6 +220,7 @@ final class client_test extends \advanced_testcase {
     public function test_anonymized_payload_matches_service_contract(): void {
         global $USER;
 
+        $this->require_ai_provider();
         $this->resetAfterTest();
 
         $generator = $this->getDataGenerator();

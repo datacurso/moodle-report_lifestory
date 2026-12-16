@@ -51,7 +51,7 @@ From this section, you can search for students, review their complete learning h
 
 ## Search student
 
-Use the search field to locate a specific student by name or email address.
+Use the search field to locate a specific student by name or, when the site shows email addresses to you (user identity settings), by email address.
 The plugin will instantly display all the courses the student is enrolled in, along with academic data such as grades, progress, and completion rates.
 
 ![Search](./_docs/images/report_lifestory_search.png)

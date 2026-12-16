@@ -51,7 +51,7 @@ From this section, you can search for students, review their complete learning h
 
 ## Search student
 
-Use the search field to locate a specific student by name or email address.
+Use the search field to locate a specific student by name or, when the site shows email addresses to you (user identity settings), by email address.
 The plugin will instantly display all the courses the student is enrolled in, along with academic data such as grades, progress, and completion rates.
 
 ![Search](./_docs/images/report_lifestory_search.png)
@@ -83,6 +83,10 @@ The “Generate AI Feedback” button activates the artificial intelligence engi
 2. Once the analysis is complete, the plugin displays a clear, structured feedback view, showing the AI-generated text. This narrative describes the student’s academic evolution, highlights strengths and weaknesses, and provides concrete recommendations for improvement.
 
    ![Search](./_docs/images/report_lifestory_search_feedback_ai.png)
+
+## Data sent to the AI service
+
+Only what the analysis needs leaves the site: course, section and activity names, grades, ranges and percentages, and the teacher feedback texts. The student's name is replaced by a placeholder (including inside the feedback texts) and restored locally when the answer is shown. No identifier of the student is sent. The requester is identified only by the pseudonym of the AI provider, never by the Moodle user id. Exports to CSV and PDF are generated on the site and send nothing.
 
 ## Button CSV
 

@@ -40,6 +40,36 @@ class csv_exporter {
     }
 
     /**
+     * Neutralise a free text value so a spreadsheet shows it as literal text.
+     *
+     * Spreadsheet applications evaluate a cell as a formula when its text starts
+     * with =, +, -, @, a tab or a carriage return, also after leading spaces.
+     * Such values get a leading single quote, which the application treats as a
+     * text marker. Used for course, section, activity and feedback texts only:
+     * numeric columns keep csv_field() so the '-' placeholder stays as it is.
+     *
+     * @param mixed $value Text value to neutralise.
+     * @return string
+     */
+    private static function neutralise_text($value): string {
+        $value = (string)($value ?? '');
+        if (preg_match('/^\s*[=+\-@\t\r]/u', $value)) {
+            return "'" . $value;
+        }
+        return $value;
+    }
+
+    /**
+     * Escape a free text value for CSV output after neutralising formula prefixes.
+     *
+     * @param mixed $value Text value to escape.
+     * @return string
+     */
+    private static function csv_text_field($value): string {
+        return self::csv_field(self::neutralise_text($value));
+    }
+
+    /**
      * Builds the CSV content for the student payload.
      *
      * Original UTF-8 characters are preserved as-is for all languages: no
@@ -67,24 +97,24 @@ class csv_exporter {
 
                 foreach ($section['tasks'] as $task) {
                     $csv .= implode(',', [
-                        self::csv_field($coursename),
-                        self::csv_field($sectionname),
-                        self::csv_field($task['name']),
+                        self::csv_text_field($coursename),
+                        self::csv_text_field($sectionname),
+                        self::csv_text_field($task['name']),
                         self::csv_field($task['percentage'] ?? '-'),
                         self::csv_field($task['range'] ?? '-'),
-                        self::csv_field($task['feedback'] ?? ''),
+                        self::csv_text_field($task['feedback'] ?? ''),
                     ]) . "\n";
                 }
 
                 if (!empty($section['total']) && !payload_builder::section_repeats_course_total($course, $section)) {
                     $total = $section['total'];
                     $csv .= implode(',', [
-                        self::csv_field($coursename),
-                        self::csv_field($sectionname),
-                        self::csv_field($total['name'] ?? get_string('total', 'report_lifestory')),
+                        self::csv_text_field($coursename),
+                        self::csv_text_field($sectionname),
+                        self::csv_text_field($total['name'] ?? get_string('total', 'report_lifestory')),
                         self::csv_field($total['percentage'] ?? '-'),
                         self::csv_field($total['range'] ?? '-'),
-                        self::csv_field($total['feedback'] ?? ''),
+                        self::csv_text_field($total['feedback'] ?? ''),
                     ]) . "\n";
                 }
             }
@@ -92,12 +122,12 @@ class csv_exporter {
             if (!empty($course['total'])) {
                 $total = $course['total'];
                 $csv .= implode(',', [
-                    self::csv_field($coursename),
+                    self::csv_text_field($coursename),
                     self::csv_field(''),
-                    self::csv_field($total['name'] ?? get_string('coursetotal', 'report_lifestory')),
+                    self::csv_text_field($total['name'] ?? get_string('coursetotal', 'report_lifestory')),
                     self::csv_field($total['percentage'] ?? '-'),
                     self::csv_field($total['range'] ?? '-'),
-                    self::csv_field($total['feedback'] ?? ''),
+                    self::csv_text_field($total['feedback'] ?? ''),
                 ]) . "\n";
             }
         }
@@ -113,12 +143,13 @@ class csv_exporter {
      * render international characters correctly.
      *
      * @param array $payload Student data payload.
+     * @param int $studentid Moodle id of the student, used only for the local file name.
      * @return void
      */
-    public static function export(array $payload): void {
+    public static function export(array $payload, int $studentid): void {
         $csv = self::build_csv($payload);
 
-        $filename = 'history_' . $payload['student_id'] . '.csv';
+        $filename = 'history_' . $studentid . '.csv';
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
         echo "\xEF\xBB\xBF" . $csv;

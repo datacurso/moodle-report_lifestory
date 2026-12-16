@@ -35,15 +35,22 @@ class student_search {
      * the current user can view grades, as decided by
      * course_access::grade_viewable_courseids().
      *
+     * The email is only selected, matched and returned when the site shows it
+     * to the current user in the given context (see can_view_email()); when
+     * it is hidden, each student carries an empty email.
+     *
      * @param string $query Search text.
      * @param int $limit Max number of users to return.
      * @param int $courseid Course filter: only students enrolled in this course (0 for none).
+     * @param \context|null $context Context deciding the email visibility, the system context by default.
      * @return array Array with two keys: 'students' (list of arrays with id int,
      *               fullname string, email string and haspicture bool) and 'hasmore'
      *               (bool, true when more students match beyond the returned results).
      */
-    public static function search(string $query, int $limit = 10, int $courseid = 0): array {
+    public static function search(string $query, int $limit = 10, int $courseid = 0, ?\context $context = null): array {
         global $DB;
+
+        $showemail = self::can_view_email($context ?? \context_system::instance());
 
         $query = trim($query);
         if ($query === '') {
@@ -65,15 +72,21 @@ class student_search {
             'studentrole' => 'student',
             'search1' => $searchparam,
             'search2' => $searchparam,
-            'search3' => $searchparam,
             'search4' => $searchparam,
         ];
+        $emailselect = '';
+        $emailmatch = '';
+        if ($showemail) {
+            $params['search3'] = $searchparam;
+            $emailselect = ', u.email';
+            $emailmatch = $DB->sql_like('u.email', ':search3', false) . ' OR ';
+        }
 
         $namefields = implode(', ', array_map(static function (string $field): string {
             return 'u.' . $field;
         }, \core_user\fields::for_name()->get_required_fields()));
 
-        $sql = "SELECT DISTINCT u.id, u.email, u.picture, {$namefields}
+        $sql = "SELECT DISTINCT u.id{$emailselect}, u.picture, {$namefields}
                   FROM {user} u
                   JOIN {role_assignments} ra ON ra.userid = u.id
                   JOIN {role} r ON r.id = ra.roleid
@@ -90,7 +103,7 @@ class student_search {
                    AND (
                         " . $DB->sql_like('u.firstname', ':search1', false) . " OR
                         " . $DB->sql_like('u.lastname', ':search2', false) . " OR
-                        " . $DB->sql_like('u.email', ':search3', false) . " OR
+                        {$emailmatch}
                         " . $DB->sql_like($DB->sql_fullname('u.firstname', 'u.lastname'), ':search4', false) . "
                    )
               ORDER BY u.lastname ASC, u.firstname ASC";
@@ -100,16 +113,28 @@ class student_search {
         $hasmore = count($rows) > $limit;
         $rows = array_slice($rows, 0, $limit);
 
-        $students = array_values(array_map(static function ($student): array {
+        $students = array_values(array_map(static function ($student) use ($showemail): array {
             return [
                 'id' => (int)$student->id,
                 'fullname' => \fullname($student),
-                'email' => $student->email,
+                'email' => $showemail ? (string)$student->email : '',
                 'haspicture' => !empty($student->picture),
             ];
         }, $rows));
 
         return ['students' => $students, 'hasmore' => $hasmore];
+    }
+
+    /**
+     * Whether the site shows the email of other users to the current user.
+     *
+     * Follows the showuseridentity setting and moodle/site:viewuseridentity.
+     *
+     * @param \context $context Context where the email would be shown.
+     * @return bool
+     */
+    public static function can_view_email(\context $context): bool {
+        return in_array('email', \core_user\fields::get_identity_fields($context, false), true);
     }
 
     /**

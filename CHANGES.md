@@ -1,3 +1,11 @@
+## [Unreleased]
+
+### 🐞 Fixed
+
+- Send the user pseudonym of the AI provider (the one shared by the whole Datacurso suite) instead of a plugin-specific code, so the requester can be linked to their data across the suite
+- Stop sending the student identifier to the AI service, which does not use it
+- Remove the timezone, which the plugin never sends, and the student identifier from the privacy declaration, and describe the requester pseudonym accurately in every language pack
+
 ## [1.0.9] - 2026-11-12
 
 **Compatibility note:** This version is compatible only with **Moodle 4.5**.

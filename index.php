@@ -83,7 +83,7 @@ if ($userid && $action === 'csv') {
         redirect(new moodle_url('/report/lifestory/index.php', ['userid' => $userid, 'id' => $courseid]));
     }
     csv_exported::create_for_student($userid, $context, $courseid)->trigger();
-    csv_exporter::export($payload);
+    csv_exporter::export($payload, $userid);
     exit;
 }
 

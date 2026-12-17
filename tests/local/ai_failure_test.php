@@ -94,6 +94,54 @@ final class ai_failure_test extends \advanced_testcase {
     }
 
     /**
+     * Refusals of the request limit the provider words for the user, as it raises them.
+     *
+     * @return array<string, array{0: string}>
+     */
+    public static function provider_message_refusals(): array {
+        return [
+            'license over its site limit' => ['request_site_limit_reached'],
+            'request counter unavailable' => ['request_limit_unavailable'],
+            'signature not accepted' => ['request_signature_invalid'],
+        ];
+    }
+
+    /**
+     * The other refusals of the request limit are shown as the provider words them, not as the generic error.
+     *
+     * @dataProvider provider_message_refusals
+     * @param string $errorcode Error code the provider raises.
+     */
+    public function test_other_provider_refusals_are_a_notification_without_debugging(string $errorcode): void {
+        $this->resetAfterTest();
+        $failure = new \moodle_exception($errorcode, 'aiprovider_datacurso');
+
+        $this->assertTrue(ai_failure::is_rate_limit($failure));
+        $this->assertFalse(ai_failure::is_rate_limit(new \moodle_exception($errorcode, 'moodle')));
+
+        ai_failure::notify($failure);
+
+        $this->assertDebuggingNotCalled();
+        $this->assertSame([$failure->getMessage()], self::pending_messages());
+    }
+
+    /**
+     * The provider raises the refusal of an unavailable counter under the code of its generic HTTP error.
+     */
+    public function test_counter_unavailable_is_recognised_by_its_class(): void {
+        $this->resetAfterTest();
+        $failure = new \aiprovider_datacurso\local\request_limit_unavailable('Counter is down');
+
+        $this->assertTrue(ai_failure::is_rate_limit($failure));
+        $this->assertFalse(ai_failure::is_rate_limit(new \moodle_exception('httperror', 'aiprovider_datacurso', '', 503)));
+
+        ai_failure::notify($failure);
+
+        $this->assertDebuggingNotCalled();
+        $this->assertSame(['Counter is down'], self::pending_messages());
+    }
+
+    /**
      * Any other provider failure still leaves its developer debugging line and the generic notification.
      */
     public function test_other_failures_keep_the_developer_debugging_line(): void {

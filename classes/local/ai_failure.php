@@ -31,23 +31,38 @@ use core\output\notification as notification_output;
  * Turns a failed AI request into a notification.
  */
 class ai_failure {
-    /** @var string[] Error codes of the Datacurso AI provider when a limit is reached or a request is still running. */
-    private const RATE_LIMIT_ERRORCODES = ['error_ratelimit_exceeded', 'error_request_in_progress'];
+    /**
+     * @var string[] Error codes of the Datacurso AI provider for the refusals of its request limit: a limit reached, a
+     *               request still running, a license over its site limit, a request counter that could not decide and a
+     *               signature that was not accepted. The provider words each one for the user.
+     */
+    private const RATE_LIMIT_ERRORCODES = [
+        'error_ratelimit_exceeded',
+        'error_request_in_progress',
+        'request_site_limit_reached',
+        'request_limit_unavailable',
+        'request_signature_invalid',
+    ];
 
     /** @var string Component that raises that error. */
     private const RATE_LIMIT_MODULE = 'aiprovider_datacurso';
 
     /**
-     * Whether the failure is the provider refusing the request because the user reached the limit, or because
-     * a previous request of the user is still running.
+     * Whether the failure is the provider refusing the request because of its request limit: the user reached it, a
+     * previous request of the user is still running, the license is over its site limit, the request counter could
+     * not decide or the signature was not accepted.
+     *
+     * The provider raises the refusal of an unavailable counter under the code of its generic HTTP error, so it is
+     * told apart by its class.
      *
      * @param \Throwable $e The failure.
      * @return bool
      */
     public static function is_rate_limit(\Throwable $e): bool {
         return $e instanceof \moodle_exception
-            && in_array($e->errorcode, self::RATE_LIMIT_ERRORCODES, true)
-            && $e->module === self::RATE_LIMIT_MODULE;
+            && $e->module === self::RATE_LIMIT_MODULE
+            && (in_array($e->errorcode, self::RATE_LIMIT_ERRORCODES, true)
+                || $e instanceof \aiprovider_datacurso\local\request_limit_unavailable);
     }
 
     /**

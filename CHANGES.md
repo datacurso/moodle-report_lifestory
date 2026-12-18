@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+
+## [1.0.11] - 2026-12-18
+
+Request limit v2, privacy fixes and clearer messages when the AI usage limit is reached. The AI provider now words the refusals in plain language and tells the moment to try again as "today at 9:03 PM", "tomorrow at 8:00 AM" or "on Monday 21 December at 8:00 AM", in the time zone and language of the user, without the year.
+
 ### 🔄 Changed
 
 - The refusals of the request limit that the AI Provider words for the user and the page did not list (license over its site limit, request counter unavailable, signature not accepted) are shown as the provider words them, as a plain notification, instead of the generic error with its developer debugging line (`tests/local/ai_failure_test.php`)

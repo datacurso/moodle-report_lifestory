@@ -159,4 +159,21 @@ final class ai_failure_test extends \advanced_testcase {
         $this->assertSame(get_string('error_airequest_unexpected', 'report_lifestory'), $messages[1]);
         $this->assertStringNotContainsString('boom', $messages[1]);
     }
+
+    /**
+     * A provider message that carries HTML is shown as text, not as markup.
+     */
+    public function test_provider_message_with_html_is_escaped(): void {
+        $this->resetAfterTest();
+        $markup = '<img src=x onerror=alert(1)>';
+
+        ai_failure::notify(new \aiprovider_datacurso\local\request_limit_unavailable($markup));
+        $this->assertSame([s($markup)], self::pending_messages());
+
+        ai_failure::notify(new \moodle_exception('error_airequest', 'report_lifestory', '', $markup));
+        $this->assertDebuggingCalled();
+        $messages = self::pending_messages();
+        $this->assertStringNotContainsString('<img', $messages[0]);
+        $this->assertStringContainsString('&lt;img', $messages[0]);
+    }
 }

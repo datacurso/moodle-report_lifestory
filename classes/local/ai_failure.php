@@ -78,7 +78,7 @@ class ai_failure {
      */
     public static function notify(\Throwable $e): void {
         if (self::is_rate_limit($e)) {
-            notification::add($e->getMessage(), notification_output::NOTIFY_ERROR);
+            notification::add(s($e->getMessage()), notification_output::NOTIFY_ERROR);
             return;
         }
 
@@ -96,7 +96,7 @@ class ai_failure {
         debugging(get_string('error_ai_service', 'report_lifestory', $e->getMessage()), DEBUG_DEVELOPER);
 
         notification::add(
-            get_string('error_airequest', 'report_lifestory', $e->getMessage()),
+            get_string('error_airequest', 'report_lifestory', s($e->getMessage())),
             notification_output::NOTIFY_ERROR
         );
     }

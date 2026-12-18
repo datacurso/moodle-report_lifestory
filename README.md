@@ -88,6 +88,14 @@ The “Generate AI Feedback” button activates the artificial intelligence engi
 
 Only what the analysis needs leaves the site: course, section and activity names, grades, ranges and percentages, and the teacher feedback texts. The student's name is replaced by a placeholder (including inside the feedback texts) and restored locally when the answer is shown. No identifier of the student is sent. The requester is identified only by the pseudonym of the AI provider, never by the Moodle user id. Exports to CSV and PDF are generated on the site and send nothing.
 
+## AI request limit
+
+Each click on **Generate AI Feedback** (or **Regenerate**) is one request to the AI service, and it is charged to the user who clicks, not to the student being analyzed. The **DataCurso AI Provider** limits how many requests each user can send: the limit is **on by default, 10 requests per user per hour**. Nothing has to be configured for it to apply, and the plugin never fails because the limit was not set.
+
+- When the user goes over the limit, the page shows an error notification with the time at which they can try again, and the AI service is not contacted. The feedback already saved for the student stays as it was.
+- An administrator can change the value, or turn the limit off on purpose, on the provider settings page of this plugin (**Site administration → Reports → General report Datacurso AI**, or `/ai/provider/datacurso/admin/plugin_settings.php?component=report_lifestory`).
+- The identifiers sent to the AI service stay pseudonymized: the person charged is the user of the session, which the provider takes by itself, so the plugin does not need to send a numeric user id.
+
 ## Button CSV
 
 The CSV export button allows administrators and teachers to generate a downloadable file containing all the student’s consolidated data.

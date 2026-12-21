@@ -34,6 +34,19 @@ namespace report_lifestory\local;
  */
 final class ai_failure_test extends \advanced_testcase {
     /**
+     * Skip the current test when the installed AI provider predates the request limit v2 (2026121800).
+     *
+     * The CI pipeline does not install declared dependencies, so without this guard the tests that build the
+     * refusals of the provider die with "Class not found" instead of reporting that they could not run.
+     *
+     * @return void
+     */
+    private function require_request_limit(): void {
+        if (!class_exists(\aiprovider_datacurso\local\request_limit_exceeded::class)) {
+            $this->markTestSkipped('aiprovider_datacurso with the request limit v2 is not installed.');
+        }
+    }
+    /**
      * Failure the provider raises when the user reached the request limit.
      *
      * @return \moodle_exception
@@ -80,6 +93,7 @@ final class ai_failure_test extends \advanced_testcase {
      * A request that is still running is told apart too, and is shown as a plain notification.
      */
     public function test_request_in_progress_is_a_notification_without_debugging(): void {
+        $this->require_request_limit();
         $this->resetAfterTest();
         $failure = new \aiprovider_datacurso\local\request_in_progress(time() + 5);
 
@@ -129,6 +143,7 @@ final class ai_failure_test extends \advanced_testcase {
      * The provider raises the refusal of an unavailable counter under the code of its generic HTTP error.
      */
     public function test_counter_unavailable_is_recognised_by_its_class(): void {
+        $this->require_request_limit();
         $this->resetAfterTest();
         $failure = new \aiprovider_datacurso\local\request_limit_unavailable('Counter is down');
 
@@ -164,6 +179,7 @@ final class ai_failure_test extends \advanced_testcase {
      * A provider message that carries HTML is shown as text, not as markup.
      */
     public function test_provider_message_with_html_is_escaped(): void {
+        $this->require_request_limit();
         $this->resetAfterTest();
         $markup = '<img src=x onerror=alert(1)>';
 

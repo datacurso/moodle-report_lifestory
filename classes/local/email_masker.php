@@ -41,7 +41,9 @@ class email_masker {
      * @return string The text safe to send, or WITHHELD when it could not be checked.
      */
     public static function mask(string $text): string {
-        return preg_replace('/[\pL\pN._%+\-]+@[\pL\pN.\-]+\.[\pL]{2,}/u', self::PLACEHOLDER, $text) ?? self::WITHHELD;
+        // The combining marks (\pM) keep decomposed accents ("e" plus U+0301) part of the address.
+        $pattern = '/[\pL\pM\pN._%+\-]+@[\pL\pM\pN.\-]+\.\pL[\pL\pM]+/u';
+        return preg_replace($pattern, self::PLACEHOLDER, $text) ?? self::WITHHELD;
     }
 
     /**

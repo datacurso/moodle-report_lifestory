@@ -37,6 +37,26 @@ final class email_masker_test extends \basic_testcase {
     }
 
     /**
+     * An address whose accents are stored decomposed (letter plus combining mark) is masked whole.
+     */
+    public function test_address_with_decomposed_accents_is_replaced(): void {
+        // "jose.perez@dominio.es" with a combining accent after the "e" of "jose", "perez" and "dominio".
+        $address = "jose\u{0301}.pe\u{0301}rez@domi\u{0301}nio.es";
+
+        $this->assertSame('Write to [EMAIL] today.', email_masker::mask("Write to {$address} today."));
+        $this->assertSame('[EMAIL]', email_masker::mask("jose\u{0301}@x.com"));
+    }
+
+    /**
+     * Text with combining marks and no address is not changed.
+     */
+    public function test_text_with_combining_marks_and_no_address_is_unchanged(): void {
+        $text = "Jose\u{0301} mejoro\u{0301} mucho @ la unidad 2. \u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}";
+
+        $this->assertSame($text, email_masker::mask($text));
+    }
+
+    /**
      * Text without an address is not changed.
      */
     public function test_normal_text_is_unchanged(): void {

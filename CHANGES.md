@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### 🐞 Fixed
+
+- Mask also the disguised e-mail addresses in the free text sent to the AI service: separators between brackets (`name [at] domain [dot] com`, `name(punto)`, `{at}`) and the Spanish word «arroba» between a name and a domain. A bare «at» is never read as a separator, and a bare «dot» or «punto» only counts after a bracketed at sign or «arroba» (with «arroba» and no brackets, only before a common ending such as `com` or `es`). Encoded characters and addresses without a domain ending are still not recognised. The privacy declaration of every language pack says so (`tests/local/email_masker_test.php`)
+
 
 ## [1.0.11] - 2026-12-18
 

@@ -98,4 +98,93 @@ final class email_masker_test extends \basic_testcase {
     public function test_invalid_encoding_is_withheld(): void {
         $this->assertSame(email_masker::WITHHELD, email_masker::mask("\xB1 john@example.com"));
     }
+
+    /**
+     * An address whose separators are written between brackets is masked whole.
+     */
+    public function test_address_with_bracketed_separators_is_replaced(): void {
+        $addresses = [
+            'name [at] domain [dot] com',
+            'name(at)domain(dot)com',
+            'name {at} domain {dot} com',
+            'name{at}domain{dot}com',
+            'name [arroba] dominio [punto] com',
+            'name ( AT ) mail ( DOT ) domain ( DOT ) org',
+            'name [at] domain.com',
+            'name [@] domain [.] com',
+            'name@domain [dot] com',
+            'name@mail.domain(punto)com',
+            'name [at] domain dot com',
+            'name (arroba) dominio punto edu punto co',
+        ];
+        foreach ($addresses as $address) {
+            $this->assertSame('Write to [EMAIL] today.', email_masker::mask("Write to {$address} today."), $address);
+        }
+    }
+
+    /**
+     * An address spelled with the word «arroba» between its name and its domain is masked whole.
+     */
+    public function test_address_spelled_with_arroba_is_replaced(): void {
+        $addresses = [
+            'nombre arroba dominio.com',
+            'nombre arroba dominio punto com',
+            'nombre.apellido ARROBA correo punto edu punto co',
+            'nombre arroba dominio [punto] de',
+            'nombre arroba correo.dominio punto es',
+        ];
+        foreach ($addresses as $address) {
+            $this->assertSame('Escribe a [EMAIL] hoy.', email_masker::mask("Escribe a {$address} hoy."), $address);
+        }
+    }
+
+    /**
+     * Several disguised and usual addresses in one multibyte text are all masked.
+     */
+    public function test_several_addresses_in_multibyte_text_are_replaced(): void {
+        $text = "¡Muy bien, Ñoño! 👍 josé.pérez [arroba] señal [punto] es; jose\u{0301} arroba correo.com y "
+            . 'a@b.com, o bien иван (at) почта (dot) рф. Fin.';
+
+        $this->assertSame('¡Muy bien, Ñoño! 👍 [EMAIL]; [EMAIL] y [EMAIL], o bien [EMAIL]. Fin.', email_masker::mask($text));
+    }
+
+    /**
+     * Ordinary English and Spanish sentences that use the separator words are not changed.
+     */
+    public function test_prose_with_separator_words_is_unchanged(): void {
+        $texts = [
+            'Meet me at noon dot com style.',
+            'She is good at maths. Next: the dot com bubble, look at example.com today.',
+            'The meeting (at noon) was short (see the dot plot).',
+            'Items [at] the end. Then stop.',
+            'Llegó al punto de encuentro a las 8 en punto.',
+            'Vive en la arroba de siempre, punto final.',
+            'Pesa una arroba. Luego subió dos arrobas.de más.',
+            'La arroba del punto de venta pesa mucho.',
+            'Usa la arroba en el punto esto indica.',
+            'El signo (arroba) se usa mucho.',
+        ];
+        foreach ($texts as $text) {
+            $this->assertSame($text, email_masker::mask($text));
+        }
+    }
+
+    /**
+     * Long inputs that almost look like addresses are processed quickly.
+     */
+    public function test_long_adversarial_input_is_processed_quickly(): void {
+        $inputs = [
+            str_repeat('a', 100000) . ' (at) ',
+            'a (at) b' . str_repeat(' dot b', 20000) . ' 1',
+            str_repeat('a arroba b punto ', 10000),
+            str_repeat('x@y' . str_repeat('.y', 20) . ' (dot) ', 1000),
+            'a' . str_repeat(' ', 100000) . '[at]' . str_repeat(' ', 100000),
+        ];
+        $start = microtime(true);
+        foreach ($inputs as $input) {
+            $this->assertNotSame(email_masker::WITHHELD, email_masker::mask($input));
+        }
+
+        $this->assertLessThan(2.0, microtime(true) - $start);
+    }
 }

@@ -45,8 +45,8 @@ class email_masker {
      */
     public static function mask(string $text): string {
         // The name takes every character an address may carry unquoted (RFC 5322 atext) and the combining marks
-        // (\pM) of decomposed accents. The ending is a word or a punycode label. No repetition is nested.
-        $pattern = '/[\pL\pM\pN.!#$%&\'*+\/=?^_`{|}~\-]++@[\pL\pM\pN.\-]+\.(?:xn--[a-z0-9\-]+|\pL[\pL\pM]+)/iu';
+        // (\pM) of decomposed accents; \x60 is the backtick. The ending is a word or a punycode label. No repetition is nested.
+        $pattern = '/[\pL\pM\pN.!#$%&\'*+\/=?^_\x60{|}~\-]++@[\pL\pM\pN.\-]+\.(?:xn--[a-z0-9\-]+|\pL[\pL\pM]+)/iu';
         return preg_replace($pattern, self::PLACEHOLDER, $text) ?? self::WITHHELD;
     }
 

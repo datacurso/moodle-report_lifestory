@@ -90,10 +90,10 @@ Only what the analysis needs leaves the site: course, section and activity names
 
 ## AI request limit
 
-Each click on **Generate AI Feedback** (or **Regenerate**) is one request to the AI service, and it is charged to the user who clicks, not to the student being analyzed. The **DataCurso AI Provider** limits how many requests each user can send: the limit is **on by default, 10 requests per user per hour**. Nothing has to be configured for it to apply, and the plugin never fails because the limit was not set.
+Each click on **Generate AI Feedback** (or **Regenerate**) is one request to the AI service, and it is charged to the user who clicks, not to the student being analyzed. The Datacurso AI service limits how many requests each user can send, counted in the service: the limit is **on by default, 10 requests per user per hour**. Nothing has to be configured for it to apply, and the plugin never fails because the limit was not set.
 
-- When the user goes over the limit, the page shows an error notification with the time at which they can try again, and the AI service is not contacted. The feedback already saved for the student stays as it was.
-- An administrator can change the value, or turn the limit off on purpose, on the provider settings page of this plugin (**Site administration → Reports → General report Datacurso AI**, or `/ai/provider/datacurso/admin/plugin_settings.php?component=report_lifestory`).
+- When the user goes over the limit, the page shows an error notification with the time at which they can try again, and nothing is generated. The feedback already saved for the student stays as it was.
+- An administrator can lower the value on the provider settings page of this plugin (**Site administration → Reports → General report Datacurso AI**, or `/ai/provider/datacurso/admin/plugin_settings.php?component=report_lifestory`). The AI service enforces the default as a maximum: a higher value, or the limit switched off in Moodle, has no effect, and only DataCurso support can raise it for a site. What the administrator can switch off there is the "one request at a time" rule.
 - The identifiers sent to the AI service stay pseudonymized: the person charged is the user of the session, which the provider takes by itself, so the plugin does not need to send a numeric user id.
 
 ## Button CSV

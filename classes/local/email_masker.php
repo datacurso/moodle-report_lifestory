@@ -37,12 +37,16 @@ class email_masker {
     /**
      * Mask every e-mail address in a text.
      *
+     * Only the usual written form (name@domain.ending) is recognised: disguised spellings ("name at domain",
+     * "name [at] domain", encoded characters) and addresses without a domain ending are not.
+     *
      * @param string $text Free text.
      * @return string The text safe to send, or WITHHELD when it could not be checked.
      */
     public static function mask(string $text): string {
-        // The combining marks (\pM) keep decomposed accents ("e" plus U+0301) part of the address.
-        $pattern = '/[\pL\pM\pN._%+\-]+@[\pL\pM\pN.\-]+\.\pL[\pL\pM]+/u';
+        // The name takes every character an address may carry unquoted (RFC 5322 atext) and the combining marks
+        // (\pM) of decomposed accents. The ending is a word or a punycode label. No repetition is nested.
+        $pattern = '/[\pL\pM\pN.!#$%&\'*+\/=?^_`{|}~\-]++@[\pL\pM\pN.\-]+\.(?:xn--[a-z0-9\-]+|\pL[\pL\pM]+)/iu';
         return preg_replace($pattern, self::PLACEHOLDER, $text) ?? self::WITHHELD;
     }
 

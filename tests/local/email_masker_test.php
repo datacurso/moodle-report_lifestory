@@ -67,6 +67,32 @@ final class email_masker_test extends \basic_testcase {
     }
 
     /**
+     * An address with any of the usual special characters in its name, or a punycode ending, is masked whole.
+     */
+    public function test_address_with_special_characters_or_punycode_is_replaced(): void {
+        $addresses = [
+            "o'brien@correo.com",
+            'a#b!c@x.com',
+            'a$b%c&d*e+f/g=h?i^j`k{l|m}n~o-p_q.r@x.org',
+            'a@b.xn--p1ai',
+            'user@xn--bcher-kva.example.XN--VERMGENSBERATER-CTB',
+        ];
+        foreach ($addresses as $address) {
+            $this->assertSame('Write to [EMAIL] today.', email_masker::mask("Write to {$address} today."), $address);
+        }
+        $this->assertSame('[EMAIL][EMAIL]', email_masker::mask('a@b.com/c@d.com'));
+    }
+
+    /**
+     * Ordinary prose with apostrophes, hashes and other special characters, but no address, is unchanged.
+     */
+    public function test_prose_with_special_characters_and_no_address_is_unchanged(): void {
+        $text = "It's O'Brien's #1 task: a/b = 50% & {x|y}~? Ask @teacher, c# rocks! Meet @ 3 p.m. user@localhost";
+
+        $this->assertSame($text, email_masker::mask($text));
+    }
+
+    /**
      * A text that cannot be checked is withheld instead of sent as it is.
      */
     public function test_invalid_encoding_is_withheld(): void {

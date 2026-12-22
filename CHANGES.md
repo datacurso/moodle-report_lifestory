@@ -7,7 +7,7 @@ Request limit v2, privacy fixes and clearer messages when the AI usage limit is 
 
 ### 🐞 Fixed
 
-- Mask the e-mail addresses written in teacher feedback and in course, section and activity names before they are sent to the AI service, and say so in the privacy declaration of every language pack (`tests/local/email_masker_test.php`)
+- Mask the e-mail addresses written in teacher feedback and in course, section and activity names before they are sent to the AI service, and say so in the privacy declaration of every language pack. Addresses with special characters, decomposed accents or a punycode ending are included; disguised spellings ("name at domain", encoded characters) and addresses without a domain ending, such as `user@localhost`, are not recognised (`tests/local/email_masker_test.php`)
 
 ### 🔄 Changed
 

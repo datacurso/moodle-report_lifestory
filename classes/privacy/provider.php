@@ -56,6 +56,7 @@ class provider implements
             [
                 'site_id' => 'privacy:metadata:ai_provider:siteid',
                 'site_url' => 'privacy:metadata:ai_provider:siteurl',
+                'tenant_id' => 'privacy:metadata:ai_provider:tenantid',
                 'userid' => 'privacy:metadata:ai_provider:userid',
                 'student_name' => 'privacy:metadata:ai_provider:studentname',
                 'courses' => 'privacy:metadata:ai_provider:courses',

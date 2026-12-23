@@ -49,7 +49,8 @@ class payload_anonymizer {
     /**
      * Anonymize configured payload fields.
      *
-     * Masks the student name inside every feedback text, replaces the
+     * Masks the e-mail addresses written in any course text, then the student
+     * name inside every feedback text, replaces the
      * configured direct fields with placeholders, and swaps the requester
      * identifier for the pseudonym the whole Datacurso suite shares.
      *
@@ -58,6 +59,11 @@ class payload_anonymizer {
      */
     public static function anonymize(array $payload): array {
         $replacements = [];
+
+        // E-mail addresses go first: masking the name would break an address that contains it.
+        if (isset($payload['courses']) && is_array($payload['courses'])) {
+            $payload['courses'] = email_masker::mask_all($payload['courses']);
+        }
 
         // Mask the student name in feedback texts before the name field is replaced.
         $hasname = isset($payload['student_name']) && is_string($payload['student_name']) && $payload['student_name'] !== '';

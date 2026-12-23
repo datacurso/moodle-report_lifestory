@@ -67,13 +67,14 @@ final class privacy_provider_test extends provider_testcase {
         $expected = [
             'site_id',
             'site_url',
+            'tenant_id',
             'userid',
             'student_name',
             'courses',
             'lang',
         ];
         $this->assertEqualsCanonicalizing($expected, array_keys($fields));
-        $this->assertCount(6, $fields);
+        $this->assertCount(7, $fields);
 
         // The summary and every field description must resolve to a real language string.
         $stringman = get_string_manager();

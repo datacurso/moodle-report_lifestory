@@ -27,9 +27,9 @@ Request limit v2, privacy fixes and clearer messages when the AI usage limit is 
 
 ### 🐞 Fixed
 
-- Neutralise spreadsheet formulas in the CSV export: course, section, activity and feedback texts that start with `=`, `+`, `-`, `@`, a tab or a carriage return (also after leading spaces) get a leading single quote, so they are shown as literal text; the grade and range columns are unchanged (REPORT-LIFESTORY-SEC-001)
-- Anonymise the user in the feedback they generated for other students when their personal data is deleted through the privacy API: those rows are kept for their students and `usermodified` is set to 0 (REPORT-LIFESTORY-PRIV-002, LIFESTORY-AUD-001)
-- Include the `scope` of each stored AI feedback in the privacy export, as the privacy declaration already stated (REPORT-LIFESTORY-PRIV-001, LIFESTORY-AUD-002)
+- Neutralise spreadsheet formulas in the CSV export: course, section, activity and feedback texts that start with `=`, `+`, `-`, `@`, a tab or a carriage return (also after leading spaces) get a leading single quote, so they are shown as literal text; the grade and range columns are unchanged (REPORT-LIFESTORY-SEC-001; `csv_exporter_test::test_build_csv_neutralises_formula_texts`, `csv_exporter_test::test_build_csv_keeps_normal_texts_and_numeric_columns`)
+- Anonymise the user in the feedback they generated for other students when their personal data is deleted through the privacy API: those rows are kept for their students and `usermodified` is set to 0 (REPORT-LIFESTORY-PRIV-002, LIFESTORY-AUD-001; `privacy_provider_test::test_delete_data_for_user_keeps_rows_the_user_only_generated`, `privacy_provider_test::test_delete_data_for_users_anonymises_the_generator`)
+- Include the `scope` of each stored AI feedback in the privacy export, as the privacy declaration already stated (REPORT-LIFESTORY-PRIV-001, LIFESTORY-AUD-002; `privacy_provider_test::test_export_user_data_includes_scope`)
 - Delete the AI feedback stored for a course when that course is deleted; feedback stored for all courses is kept (LIFESTORY-AUD-004)
 - Stop reading the unused `feedbackraw` request parameter in the report page (LIFESTORY-AUD-006)
 - Stop sending the student identifier to the AI service, which does not use it; the CSV file name keeps using the student id locally

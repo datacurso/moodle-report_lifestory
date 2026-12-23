@@ -36,6 +36,7 @@ use report_lifestory\event\csv_exported;
 use report_lifestory\event\feedback_generated;
 use report_lifestory\event\pdf_exported;
 use report_lifestory\event\report_viewed;
+use report_lifestory\local\ai_failure;
 use report_lifestory\local\course_access;
 use report_lifestory\local\csv_exporter;
 use report_lifestory\local\feedback_store;
@@ -205,21 +206,8 @@ if ($userid && $action === 'feedback') {
         );
         $feedbackdate = userdate(time());
         $hasstoredfeedback = true;
-    } catch (\moodle_exception $e) {
-        debugging(get_string('error_ai_service', 'report_lifestory', $e->getMessage()), DEBUG_DEVELOPER);
-
-        \core\notification::add(
-            get_string('error_airequest', 'report_lifestory', $e->getMessage()),
-            \core\output\notification::NOTIFY_ERROR
-        );
     } catch (\Throwable $e) {
-        // Unexpected errors keep their technical detail for developers only.
-        debugging(get_string('unexpected_ai_error', 'report_lifestory', $e->getMessage()), DEBUG_DEVELOPER);
-
-        \core\notification::add(
-            get_string('error_airequest_unexpected', 'report_lifestory'),
-            \core\output\notification::NOTIFY_ERROR
-        );
+        ai_failure::notify($e);
     }
 
     // Leave the generation request out of the address bar, after a success or an error alike,

@@ -25,11 +25,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'report_lifestory';
-$plugin->release = '2.0.1';
-$plugin->version = 2026121501;
+$plugin->release = '2.0.2';
+$plugin->version = 2026121801;
 $plugin->requires = 2025041400;
 $plugin->maturity = MATURITY_STABLE;
 $plugin->supported = [500, 503];
 $plugin->dependencies = [
-    'aiprovider_datacurso' => 2026110900,
+    'aiprovider_datacurso' => 2026121801,
 ];

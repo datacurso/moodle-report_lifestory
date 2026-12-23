@@ -300,6 +300,36 @@ final class client_test extends \advanced_testcase {
     }
 
     /**
+     * E-mail addresses typed in free text, the student's own included, never leave the site.
+     */
+    public function test_email_addresses_in_free_text_do_not_leave_the_site(): void {
+        $this->require_ai_provider();
+
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course(['fullname' => 'Course of tutor.one@example.com']);
+        $student = $generator->create_user(['firstname' => 'Alpha', 'lastname' => 'Alpine']);
+        $generator->enrol_user($student->id, $course->id, 'student');
+        $item = $generator->create_grade_item(['courseid' => $course->id, 'itemname' => 'Send to lab@example.org']);
+        $generator->create_grade_grade([
+            'itemid' => $item->id,
+            'userid' => $student->id,
+            'grade' => 7,
+            'feedback' => '<p>Write to alpha.alpine@example.com or to other+tag@mail.example.co today.</p>',
+        ]);
+        $this->setAdminUser();
+
+        $payload = payload_anonymizer::anonymize(payload_builder::build($student->id))['payload'];
+        $sent = json_encode($payload);
+
+        $this->assertStringNotContainsString('@', $sent);
+        $this->assertStringNotContainsString('example', $sent);
+        $task = $payload['courses'][0]['sections'][0]['tasks'][0];
+        $this->assertSame('Write to [EMAIL] or to [EMAIL] today.', $task['feedback']);
+        $this->assertSame('Send to [EMAIL]', $task['name']);
+        $this->assertSame('Course of [EMAIL]', $payload['courses'][0]['name']);
+    }
+
+    /**
      * Skip when the Datacurso AI provider is absent: the code under test sends through its HTTP client.
      *
      * @return void

@@ -1,3 +1,24 @@
+## [2.0.2] - 2026-12-23
+
+**Compatibility note:** This version is compatible from **Moodle 5.0** to **Moodle 5.3**.
+
+Brings release 1.0.11 of the Moodle 4.5 line to the Moodle 5.0 to 5.3 line.
+
+Request limit v2, privacy fixes and clearer messages when the AI usage limit is reached. The AI provider now words the refusals in plain language and tells the moment to try again as "today at 9:03 PM", "tomorrow at 8:00 AM" or "on Monday 21 December at 8:00 AM", in the time zone and language of the user, without the year.
+
+### 🐞 Fixed
+
+- Mask also the disguised e-mail addresses in the free text sent to the AI service: separators between brackets (`name [at] domain [dot] com`, `name(punto)`, `{at}`) and the Spanish word «arroba» between a name and a domain. A bare «at» is never read as a separator, and a bare «dot» or «punto» only counts after a bracketed at sign or «arroba» (with «arroba» and no brackets, only before a common ending such as `com` or `es`). Encoded characters and addresses without a domain ending are still not recognised. The privacy declaration of every language pack says so (`tests/local/email_masker_test.php`)
+- Mask the e-mail addresses written in teacher feedback and in course, section and activity names before they are sent to the AI service, and say so in the privacy declaration of every language pack. Addresses with special characters, decomposed accents or a punycode ending are included; the spelling "name at domain", encoded characters and addresses without a domain ending, such as `user@localhost`, are not recognised (`tests/local/email_masker_test.php`)
+
+### 🔄 Changed
+
+- The refusals of the request limit that the AI Provider words for the user and the page did not list (license over its site limit, request counter unavailable, signature not accepted) are shown as the provider words them, as a plain notification, instead of the generic error with its developer debugging line (`tests/local/ai_failure_test.php`)
+- AI request limit: the Datacurso AI Provider limits the AI feedback per user and has it on by default with a documented value of 10 requests per user per hour (charged to the user who clicks, not to the analyzed student). An unconfigured site is not refused: the default applies and an administrator can lower it; the AI service enforces the default as a maximum. The README documents it
+- When the limit is reached the page shows a normal error notification with the time to try again, without going through the developer debugging line that turned it into an error page on development sites. Any other AI failure keeps its debugging line and notification (`tests/local/ai_failure_test.php`)
+
+- Requires `aiprovider_datacurso` 2026121801 (release 2.5.1).
+
 ## [2.0.1] - 2026-12-15
 
 **Compatibility note:** This version is compatible from **Moodle 5.0** to **Moodle 5.3**.
